@@ -8,8 +8,9 @@
 >
 > **Current state (2026-10-16):** work from the audit + 5 sprints sits on stacked branches
 > `sprint-1-security` → `sprint-2-broken-pages` → `sprint-3-data-ops` → `sprint-4-seo-i18n-perf` → `sprint-5-cleanup`
-> (merged to `main`; **code deployed to production 2026-10-16** via `scripts/deploy-ftp.sh a80851e HEAD`; SQL updates + server-only config edits still pending — see the report). Full report + production deploy checklist:
-> **[`docs/PROGRESS-2026-10-16.md`](docs/PROGRESS-2026-10-16.md)**.
+> (merged to `main`; **code deployed to production 2026-10-16** via `scripts/deploy-ftp.sh a80851e HEAD`; SQL updates + server-only config edits still pending — see the report). Full report: **[`docs/PROGRESS-2026-10-16.md`](docs/PROGRESS-2026-10-16.md)**.
+> **What's left / to-do list: [`docs/NEXT-STEPS.md`](docs/NEXT-STEPS.md)**. As of 2026-10-16 `goldmember.am` is down while DNS propagates
+> new hosting settings; the server `31.22.4.234` itself works (`curl --resolve`).
 
 ---
 
@@ -366,19 +367,15 @@ New entries added during this session:
 
 ## Known Remaining Issues / Plan
 
-The up-to-date list (what's done, what's left, deploy checklist) is in
-[`docs/PROGRESS-2026-10-16.md`](docs/PROGRESS-2026-10-16.md). Short version of what's left:
-
-1. **Finish the deploy**: run the `database/updates/2026-10-16-*.sql` files in phpMyAdmin; edit the server-only configs (YII_DEBUG still true, Gii `allowedIPs '*'`, http `adminUrl`); add the cron for `updateExchange.php`.
-2. **Production-only config** (gitignored, check over FTP): disable Gii/debug in `backend/config/main-local.php`, `YII_DEBUG` off in both `web/index.php`, https `adminUrl` in `common/config/params.php`, cPanel cron for `updateExchange.php`, SMTP.
-3. **Cart → checkout → payment** (Idram/ArCa) — needs owner decision + merchant account.
-4. Migrate swiftmailer → `yii2-symfonymailer` (needs composer).
-5. Native-speaker review of Armenian translations.
-6. Data cleanup on production (junk news categories, "asdfasdf" blog row); USD exchange-rate row has buy > sell (the form now rejects that on save).
+The up-to-date to-do list is **[`docs/NEXT-STEPS.md`](docs/NEXT-STEPS.md)**. In short: upload the prepared server-config
+changes (debug off, Gii dev-only, https URLs) once the owner says yes; the owner runs the SQL in phpMyAdmin and adds the
+`updateExchange.php` cron; then checkout/payment (needs a provider), SMTP details, translation review, and the
+symfonymailer migration.
 
 ### Conventions added 2026-10-16
 - **DB changes** go in `database/updates/YYYY-MM-DD-*.sql`, idempotent (see its README). No Yii console app exists.
 - **Admin access** is enforced app-wide by `backend/components/AdminAccessControl` (attached in tracked `backend/config/bootstrap.php`); don't rely on per-controller rules alone.
+- **Diff before every FTP upload** (server copy vs git, `--strip-trailing-cr -w`): production is sometimes edited by hand.
 - **Never probe delete/write endpoints with real ids**, even after removing them (opcache once served the old code and deleted a row).
 - `backend/config/main.php`, `*/config/main-local.php`, `common/config/params.php`, `*/web/index.php` are **gitignored and differ per server** — put cross-environment code in tracked files (`bootstrap.php`, components).
 - Changed CSS files pulled in via `@import` from `global.css` need a `?v=` bump there (cached 30 days).
