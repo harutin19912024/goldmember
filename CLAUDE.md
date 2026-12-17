@@ -373,7 +373,7 @@ changes (debug off, Gii dev-only, https URLs) once the owner says yes; the owner
 symfonymailer migration.
 
 ### Conventions added 2026-10-16
-- **DB changes** go in `database/updates/YYYY-MM-DD-*.sql`, idempotent (see its README). No Yii console app exists.
+- **DB changes** go in `database/updates/YYYY-MM-DD-*.sql`, idempotent (see its README). The console app (`php yii ...`) has only `metal-price/fetch`, which production cron runs daily; there are no migrations to run.
 - **Admin access** is enforced app-wide by `backend/components/AdminAccessControl` (attached in tracked `backend/config/bootstrap.php`); don't rely on per-controller rules alone.
 - **Diff before every FTP upload** (server copy vs git, `--strip-trailing-cr -w`): production is sometimes edited by hand.
 - **Never probe delete/write endpoints with real ids**, even after removing them (opcache once served the old code and deleted a row).

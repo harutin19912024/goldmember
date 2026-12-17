@@ -16,7 +16,7 @@ Details of the work and the deploy log are in [`PROGRESS-2026-10-16.md`](PROGRES
 |---|---|---|---|
 | 1 | **Upload the server-only config changes** | Claude, after an explicit "yes" | Prepared and tested, not uploaded yet (the permission check asked for explicit approval). Diffs below. |
 | 2 | **Run the SQL in phpMyAdmin**, in order | Owner | Files are in `database/updates/` (see below). Clear `frontend/runtime/cache/*` and `backend/runtime/cache/*` afterwards. |
-| 3 | **Daily cPanel cron**: `php /home/gssamru/goldmember.am/updateExchange.php` | Owner | Metal prices haven't updated since May: the old script on the server had a `print_r(...); die;` and never saved anything. The fixed script is already deployed. |
+| 3 | **Daily cPanel cron**: `php /home/gssamru/goldmember.am/updateExchange.php` (note: the existing cron runs `php yii metal-price/fetch <METAL> USD`; fixed 2026-12-17, it was failing with "Request Data must be a string") | Owner | Metal prices haven't updated since May: the old script on the server had a `print_r(...); die;` and never saved anything. The fixed script is already deployed. |
 | 4 | **Enter current exchange rates** (Admin → Exchange Rates) | Owner | Last updated September 2025. The USD row has buy (390) higher than sell (382.68); the form now rejects that. |
 | 5 | **Change the FTP password** | Owner | It was shared in a chat session. |
 | 6 | **Smoke test once DNS resolves** | Owner / Claude | https://goldmember.am/am, /en, /am/auction, /sitemap.xml, the profile and change password, and the admin login. Then log into admin.goldmember.am **with a customer account** and confirm it's rejected. |
